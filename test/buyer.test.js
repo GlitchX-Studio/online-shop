@@ -63,3 +63,18 @@ test('demo challenges expire, cap guesses and can be consumed only once', () => 
   assert.equal(consumeMessage(db,buyer,'login',fresh.code),true);
   assert.equal(consumeMessage(db,buyer,'login',fresh.code),false);
 });
+
+test('verification codes and links expire ten seconds after issue or resend', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 100000 });
+  const { db, buyer } = fixture();
+  const first = issueMessage(db, buyer, 'verify');
+  t.mock.timers.tick(9999);
+  assert.equal(consumeMessage(db, buyer, 'verify', first.code), true);
+  for (const field of ['code', 'token']) {
+    const fresh = issueMessage(db, buyer, 'verify');
+    t.mock.timers.tick(10000);
+    assert.equal(consumeMessage(db, buyer, 'verify', fresh[field]), false);
+  }
+  const login = issueMessage(db, buyer, 'login');
+  assert.equal(login.expires - Date.now(), 600000);
+});
