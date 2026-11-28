@@ -32,7 +32,8 @@ export function signIn(db, buyer) {
 export function issueMessage(db, buyer, purpose) {
   db.messages = db.messages.filter(msg => msg.expires > Date.now() && !(msg.user === buyer.id && msg.purpose === purpose));
   const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
-  const message = { user: buyer.id, purpose, code, token:uid(), expires: Date.now() + 600000, attempts: 0 };
+  const lifetimeSeconds = purpose === 'verify' ? 10 : 600;
+  const message = { lifetimeSeconds, user: buyer.id, purpose, code, token:uid(), expires: Date.now() + lifetimeSeconds * 1000, attempts: 0 };
   db.messages.push(message);
   return message;
 }
