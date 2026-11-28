@@ -1,0 +1,20 @@
+.auth-panel { max-width: 470px; margin: 24px auto; }
+.auth-panel h1, .panel h2 { overflow-wrap: anywhere; }
+.auth-panel h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.buyer-form, .panel-stack { display: grid; gap: 16px; min-width: 0; }
+.buyer-form { margin: 18px 0; }
+.buyer-form .button { justify-content: center; }
+.panel { padding: clamp(16px, 3vw, 28px); border: 1px solid var(--line); border-radius: 10px; background: white; min-width: 0; }
+.panel-stack section + section, .buyer-columns section + section { margin-top: 0; }
+.account-tabs, .buyer-links { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
+.account-tabs { border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.account-tabs a { padding: 8px 0; }
+.account-tabs a.active { border-bottom: 2px solid var(--blue); }
+.buyer-columns, .address-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: start; }
+.notice, .demo-message { background: #edf3fc; border-radius: 6px; padding: 12px; overflow-wrap: anywhere; }
+summary { cursor: pointer; color: var(--blue); }
+.panel details { margin-top: 14px; }
+textarea { display: block; width: 100%; margin-top: 6px; border: 1px solid #afb9c9; border-radius: 6px; padding: 10px; }
+.order-line { display: flex; gap: 12px; justify-content: space-between; margin: 8px 0; }
+.order-line strong { white-space: nowrap; }
+@media(max-width: 680px) { .buyer-columns,.address-grid { grid-template-columns: 1fr; } }

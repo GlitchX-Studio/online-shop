@@ -17,6 +17,6 @@ export default function Cart({ cart, setQuantity }) {
       </section>)}</div><aside><h2>Order summary</h2><dl>
         <div><dt>Items subtotal</dt><dd>{formatPrice(subtotal)}</dd></div><div><dt>Shipping</dt><dd>{formatPrice(shipping)}</dd></div>
         <div className="total"><dt>Total</dt><dd>{formatPrice(total)}</dd></div></dl>
-        <Link to="/catalog">Continue shopping →</Link><p className="muted">Checkout will be available in the buyer section.</p>
+        <div className="buyer-form"><Link className="button" to="/checkout">Continue to checkout</Link><Link to="/catalog">Continue shopping →</Link></div>
       </aside></div>}</>;
 }
