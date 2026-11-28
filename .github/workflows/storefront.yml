@@ -1,0 +1,27 @@
+name: Storefront checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Check the local preview
+        shell: bash
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > preview.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
+          for route in catalog products/glitchx-headphones shops/homecrafts cart; do
+            curl -fsS "http://127.0.0.1:4173/$route" | grep -q 'id="root"'
+          done
+          curl -fsS http://127.0.0.1:4173/brand.webp -o logo.webp
+          test -s logo.webp
+
