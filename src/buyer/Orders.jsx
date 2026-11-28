@@ -1,6 +1,7 @@
+import { publicInventory, deductStock } from '../seller/market';
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { formatPrice, shippingPerShop, shops, summarizeCart } from '../catalog';
+import { formatPrice, shippingPerShop, summarizeCart } from '../catalog';
 import { createOrder, issueMessage, payOrder, requireBuyer } from './model';
 import { useStore } from './Store';
 import { AccountFrame, addressText, Notice, orderLabel } from './UI';
@@ -11,6 +12,7 @@ function Totals({order}) {
     <div className="total"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div></dl>;
 }
 function Shipment({shipment}) {
+  const {shops} = useStore();
   return <article className="panel"><div className="section-heading"><h3>{shops[shipment.shop].name}</h3><small>{shipment.status}</small></div>
     {shipment.lines.map(({item,quantity}) => <div className="order-line" key={item.id}><span>{item.name} × {quantity}</span><strong>{formatPrice(item.price * quantity)}</strong></div>)}
     <div className="order-line"><span>Shop delivery</span><span>{formatPrice(shipment.shipping)}</span></div>
@@ -22,7 +24,8 @@ export function Checkout() {
   const [selected,select] = useState('');
   const [error,setError] = useState('');
   const navigate = useNavigate();
-  const summary = summarizeCart(buyer.cart);
+  const {products} = useStore();
+  const summary = summarizeCart(buyer.cart,products);
   const address = buyer.addresses.find(row => row.id === selected) || buyer.addresses.find(row => row.primary) || buyer.addresses[0];
   if (!summary.total) return <><h1>Checkout</h1><p>Your cart is empty.</p><Link to="/catalog">Browse the catalog →</Link></>;
   function next() {
@@ -31,7 +34,7 @@ export function Checkout() {
       navigate('/verify-email?next=checkout&email='+encodeURIComponent(buyer.email)); return;
     }
     try {
-      const id = update(draft => createOrder(requireBuyer(draft),address?.id).id);
+      const id = update(draft => createOrder(requireBuyer(draft),address?.id,publicInventory(draft)).id);
       navigate('/payment/'+id);
     } catch(e) {setError(e.message);}
   }
@@ -55,7 +58,11 @@ export function Payment() {
   if (order.payment === 'Cancelled') return <Navigate replace to={'/account/orders/'+id}/>;
   function attempt(outcome) {
     try {
-      update(d => payOrder(requireBuyer(d),id,outcome));
+      update(d => {
+        const buyer = requireBuyer(d);
+        const cart = buyer.orders.find(row=>row.id===id)?.cart;
+        if (payOrder(buyer,id,outcome,publicInventory(d)) && outcome==='Success') deductStock(d,cart);
+      });
       if (outcome === 'Success') navigate('/orders/'+id+'/confirmation',{replace:true});
       if (outcome === 'Cancelled') navigate('/cart',{replace:true});
       if (outcome === 'Declined') setNotice('Payment declined. Your cart is saved. You can retry or cancel.');
@@ -81,7 +88,7 @@ export function Confirmation() {
     <Link className="button" to={'/account/orders/'+id}>View order and tracking</Link></section>;
 }
 export function Orders() {
-  const {buyer} = useStore();
+  const {buyer,shops} = useStore();
   return <AccountFrame title="Your orders">{buyer.orders.length === 0 && <div className="panel"><p>You haven’t placed an order yet.</p><Link to="/catalog">Start shopping →</Link></div>}
     <div className="panel-stack">{buyer.orders.map(order => <article key={order.id} className="panel"><h3><Link to={'/account/orders/'+order.id}>{orderLabel(order)} →</Link></h3>
       <p>{new Date(order.created).toLocaleDateString()} · {order.payment} · {formatPrice(order.total)}</p>

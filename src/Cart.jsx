@@ -1,9 +1,11 @@
+import { useStore } from './buyer/Store';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { formatPrice, shops, shippingPerShop, summarizeCart } from './catalog';
+import { formatPrice, shippingPerShop, summarizeCart } from './catalog';
 
 export default function Cart({ cart, setQuantity }) {
-  const { groups, subtotal, shipping, total } = summarizeCart(cart);
+  const { products, shops } = useStore();
+  const { groups, subtotal, shipping, total } = summarizeCart(cart, products);
   return <><h1>Shopping cart</h1>{!Object.keys(groups).length
     ? <section className="empty"><h2>Your cart is empty</h2><Link className="button" to="/catalog">Explore the catalog</Link></section>
     : <div className="cart-layout"><div>{Object.entries(groups).map(([slug, lines]) =>

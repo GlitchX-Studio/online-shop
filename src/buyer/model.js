@@ -1,3 +1,4 @@
+import { publicInventory } from '../seller/market.js';
 import { cleanCart, summarizeCart, shippingPerShop } from '../catalog.js';
 
 export const databaseKey = 'glitchx.buyer-demo.v1';
@@ -24,7 +25,7 @@ export function registerBuyer(db, name, email, credential) {
 export function signIn(db, buyer) {
   const merged = { ...buyer.cart };
   for (const [id, quantity] of Object.entries(db.guest)) merged[id] = (merged[id] || 0) + quantity;
-  buyer.cart = cleanCart(merged);
+  buyer.cart = cleanCart(merged, publicInventory(db));
   db.guest = {};
   db.current = buyer.id;
 }
@@ -51,30 +52,30 @@ export async function passwordRecord(password, salt = uid()) {
   return { salt, digest: Array.from(new Uint8Array(bits), n => n.toString(16).padStart(2,'0')).join('') };
 }
 
-export function createOrder(buyer, addressId) {
+export function createOrder(buyer, addressId, inventory) {
   if (!buyer.verified) throw Error('Verify your email to continue.');
   const address = buyer.addresses.find(row => row.id === addressId);
   if (!address) throw Error('Choose a saved delivery address.');
-  const cart = cleanCart(buyer.cart);
-  const { groups, subtotal, shipping, total } = summarizeCart(cart);
+  const cart = cleanCart(buyer.cart, inventory);
+  const { groups, subtotal, shipping, total } = summarizeCart(cart, inventory);
   if (!total) throw Error('Your cart is empty.');
-  const pending = buyer.orders.find(order => order.payment === 'Awaiting payment' && order.address.id === addressId
+  const pending = buyer.orders.find(order => order.payment === 'Awaiting payment' && order.address.id === addressId && order.subtotal === subtotal && order.shipments.every(s=>s.lines.every(line=>groups[s.shop]?.find(l=>l.item.id===line.item.id)?.item.price===line.item.price))
     && JSON.stringify(order.cart) === JSON.stringify(cart) && JSON.stringify(order.address) === JSON.stringify(address));
   if (pending) return pending;
   // Supersede older drafts so a stale payment tab cannot charge a different basket.
   for (const order of buyer.orders) if (order.payment === 'Awaiting payment') order.payment = 'Cancelled';
   const order = { id: 'GX-' + uid(), created: Date.now(), address: {...address}, cart, subtotal, shipping, total,
     payment: 'Awaiting payment', attempts: [], shipments: Object.entries(groups).map(([shop, lines]) => ({
-      shop, lines, shipping: shippingPerShop, status:'Awaiting payment', tracking:''
+      shop, lines:structuredClone(lines), shipping: shippingPerShop, status:'Awaiting payment', tracking:''
     })) };
   buyer.orders.unshift(order);
   return order;
 }
-export function payOrder(buyer, id, outcome) {
+export function payOrder(buyer, id, outcome, inventory) {
   const order = buyer.orders.find(row => row.id === id);
   if (!order || order.payment !== 'Awaiting payment') return false;
   if (!['Success','Declined','Cancelled'].includes(outcome)) throw Error('Unknown payment outcome.');
-  if (outcome === 'Success' && JSON.stringify(cleanCart(buyer.cart)) !== JSON.stringify(order.cart))
+  if (outcome === 'Success' && (JSON.stringify(cleanCart(buyer.cart, inventory)) !== JSON.stringify(order.cart) || (inventory && order.shipments.some(s=>s.lines.some(line=>inventory.find(item=>item.id===line.item.id)?.price!==line.item.price)))))
     throw Error('Your cart changed. Return to checkout to review it.');
   order.attempts.push({ outcome, time:Date.now() });
   if (outcome === 'Success') {

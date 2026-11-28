@@ -2,16 +2,18 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { cartKey } from '../catalog';
 import { activeBuyer, databaseKey, newDatabase } from './model';
 
+import { initializeMarket, publicInventory } from '../seller/market';
+
 const Context = createContext(null);
 export const useStore = () => useContext(Context);
 
 function load() {
   const saved = localStorage.getItem(databaseKey);
-  if (saved) return JSON.parse(saved);
-  return newDatabase(JSON.parse(localStorage.getItem(cartKey) || '{}'));
+  if (saved) return initializeMarket(JSON.parse(saved));
+  return initializeMarket(newDatabase(JSON.parse(localStorage.getItem(cartKey) || '{}')));
 }
 export function BuyerProvider({ children }) {
-  const [db, setDb] = useState(() => { try { return load(); } catch { return newDatabase(); } });
+  const [db, setDb] = useState(() => { try { return load(); } catch { return initializeMarket(newDatabase()); } });
   const latest = useRef(db);
   const [warning, setWarning] = useState('');
   const memoryOnly = useRef(false);
@@ -31,10 +33,10 @@ export function BuyerProvider({ children }) {
   useEffect(() => {
     function sync(event) {
       if (event.key !== databaseKey || !event.newValue) return;
-      try { latest.current = JSON.parse(event.newValue); setDb(latest.current); } catch { /* Ignore malformed updates. */ }
+      try { latest.current = initializeMarket(JSON.parse(event.newValue)); setDb(latest.current); } catch { /* Ignore malformed updates. */ }
     }
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, []);
-  return <Context.Provider value={{ db, buyer:activeBuyer(db), update, warning }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ db, buyer:activeBuyer(db), update, warning, products:publicInventory(db), shops:db.market.shops }}>{children}</Context.Provider>;
 }

@@ -33,3 +33,20 @@ Buyer profiles, remembered browser state, carts, addresses, payment attempts, or
 | Confirmation | `/orders/:id/confirmation` |
 | History and tracking | `/account/orders` and `/account/orders/:id` |
 | Reviews | `/account/reviews` |
+
+## Section three · seller workspace
+
+Use **Seller center** in the footer or open `/seller/login`. Choose **Peak Audio PK** or **HomeCrafts** under **Try a demo shop**. The page fills in the seller email and shows the local demo password. The same sign-in and new-browser code flow serves buyers and sellers. Use **Switch seller** to inspect the other shop.
+
+| Screen | Route |
+| --- | --- |
+| Application and status | `/seller/apply`, `/seller/status` |
+| Seller sign-in | `/seller/login` |
+| Dashboard | `/seller/dashboard` |
+| Storefront editor | `/seller/storefront` |
+| Products and editor | `/seller/products`, `/seller/products/new`, `/seller/products/:id` |
+| Shop orders and fulfilment | `/seller/orders`, `/seller/orders/:id` |
+
+A verified buyer can submit a shop application. Applications wait for staff review in section four. The two demo sellers already have approved shops. Storefront and listing edits use HTTPS image URLs. Published listings, variants and prices appear in the public shop in the same browser. A draft can be deleted until it has been published.
+
+To test fulfilment, place a paid order as a buyer with one item from each shop. Sign in as Peak Audio PK, open **Orders**, enter a tracking reference and mark its shipment as shipped. Return to the buyer account to see the updated tracking beside HomeCrafts’ independent shipment. Mark a shipment delivered to unlock the buyer’s review. Dashboard sales and refunds exclude delivery charges.

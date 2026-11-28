@@ -19,19 +19,19 @@ export const formatPrice = (paisa) => 'PKR ' + (paisa / 100).toLocaleString('en-
 export const shippingPerShop = 20000;
 export const cartKey = 'glitchx.guest-cart.v1';
 
-export function cleanCart(input) {
+export function cleanCart(input, inventory = products) {
   const cart = {};
-  for (const item of products) {
+  for (const item of inventory) {
     const quantity = input?.[item.id];
     if (Number.isInteger(quantity) && quantity > 0) cart[item.id] = Math.min(quantity, item.stock);
   }
   return cart;
 }
 
-export function summarizeCart(cart) {
+export function summarizeCart(cart, inventory = products) {
   const groups = {};
   let subtotal = 0;
-  for (const item of products) {
+  for (const item of inventory) {
     const quantity = cart[item.id];
     if (!quantity) continue;
     (groups[item.shop] ??= []).push({ item, quantity });

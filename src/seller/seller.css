@@ -1,0 +1,12 @@
+.application { max-width: 760px; margin-inline: auto; }
+.application legend { font-weight: 700; padding-inline: 4px; }
+.seller-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 12px; margin-block: 18px; }
+.seller-metrics h2 { margin: .4rem 0 0; }
+.seller-filter { max-width: 260px; margin-bottom: 18px; }
+.seller-row,.variant-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.seller-row img,.shop-logo { width: 54px; height: 54px; object-fit: contain; border-radius: 6px; }
+.seller-row .buyer-links { margin-left: auto; }
+.variant-row { align-items: end; margin: 12px 0; }
+.variant-row label { flex: 1 1 110px; }
+.shop-banner:has(.shop-cover) { flex-wrap: wrap; }
+.shop-cover { width: 100%; max-height: 240px; object-fit: cover; }
