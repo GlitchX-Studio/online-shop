@@ -1,16 +1,17 @@
+import { useStore } from './buyer/Store';
 import React from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { products, shops } from './catalog';
 import { MissingPage, ProductGrid } from './components';
 
 const pageSize = 4;
 
 export default function Browse({ shopView = false }) {
+  const { products, shops } = useStore();
   const { slug } = useParams();
   const [params, setParams] = useSearchParams();
   const shop = shopView && Object.hasOwn(shops, slug) ? shops[slug] : null;
   if (shopView && !shop) return <MissingPage />;
-  const inventory = products.filter(item => !shop || item.shop === slug);
+  const inventory = products.filter(item => !item.parent && (!shop || item.shop === slug));
   const query = params.get('q') || '';
   const category = params.get('category') || '';
   const max = params.get('max') || '';
@@ -29,7 +30,7 @@ export default function Browse({ shopView = false }) {
     setParams(next, { replace: key === 'q' || key === 'max' });
   }
   return <>
-    {shop ? <header className="shop-banner"><div><p className="eyebrow">SHOP · {shop.city}</p><h1>{shop.name}</h1><p>{shop.description}</p></div><b aria-hidden="true">{shop.initials}</b></header>
+    {shop ? <header className="shop-banner">{shop.banner && <img className="shop-cover" src={shop.banner} alt=""/>}<div><p className="eyebrow">SHOP · {shop.city}</p><h1>{shop.name}</h1><p>{shop.description}</p></div>{shop.logo ? <img className="shop-logo" src={shop.logo} alt=""/> : <b aria-hidden="true">{shop.initials}</b>}</header>
       : <header><Link className="crumb" to="/">Home /</Link><h1>Marketplace catalog</h1></header>}
     <form className="filters" onSubmit={event => event.preventDefault()}>
       <label>Search<input type="search" value={query} placeholder={shop ? 'Search this shop' : 'Search products'} onChange={e => change('q',e.target.value)} /></label>

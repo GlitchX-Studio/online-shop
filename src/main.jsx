@@ -1,3 +1,5 @@
+import { sellerRoutes } from './seller/Routes';
+import { publicInventory } from './seller/market';
 import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
@@ -15,13 +17,13 @@ import './buyer/buyer.css';
 
 function App() {
   const {db, buyer, update, warning} = useStore();
-  const cart = buyer ? buyer.cart : db.guest;
+  const cart = cleanCart(buyer ? buyer.cart : db.guest, publicInventory(db));
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0,0); }, [pathname]);
   function setQuantity(id, quantity) {
     update(draft => {
       const account = activeBuyer(draft);
-      const basket = cleanCart({ ...(account ? account.cart : draft.guest), [id]:quantity });
+      const basket = cleanCart({ ...(account ? account.cart : draft.guest), [id]:quantity }, publicInventory(draft));
       if (account) account.cart = basket;
       else draft.guest = basket;
     });
@@ -39,8 +41,9 @@ function App() {
         <Route path="/products/:id" element={<Product key={pathname} cart={cart} setQuantity={setQuantity} />} />
         <Route path="/cart" element={<Cart cart={cart} setQuantity={setQuantity} />} />
         {buyerRoutes()}
+        {sellerRoutes()}
         <Route path="*" element={<MissingPage />} /></Routes>
-    </main><footer><div className="shell"><Link className="brand" to="/">glitchx-studio</Link><Link to="/catalog">Browse catalog ↗</Link></div></footer>
+    </main><footer><div className="shell"><Link className="brand" to="/">glitchx-studio</Link><Link to="/seller/dashboard">Seller center</Link><Link to="/catalog">Browse catalog ↗</Link></div></footer>
   </>;
 }
 

@@ -6,12 +6,13 @@ import { DemoMessage, Field, Notice } from './UI';
 
 const titles = { register:'Create a buyer account', login:'Buyer sign-in', verify:'Verify your email', forgot:'Forgot password', reset:'Reset password' };
 
-export default function Auth({mode}) {
+export default function Auth({mode, sellerLogin = false}) {
   const { db, update } = useStore();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const destination = params.get('next') === 'checkout' ? '/checkout' : '/account';
-  const query = new URLSearchParams({next:destination === '/checkout' ? 'checkout' : 'account'});
+  const next = sellerLogin ? 'seller' : params.get('next');
+  const destination = new Map([['checkout','/checkout'],['seller','/seller/dashboard'],['apply','/seller/apply']]).get(next) || '/account';
+  const query = new URLSearchParams({next:next || 'account'});
   const [email, setEmail] = useState(params.get('email') || '');
   const [challenge, setChallenge] = useState(false);
   const location = useLocation();
@@ -92,8 +93,8 @@ export default function Auth({mode}) {
     finally { setBusy(false); }
   }
   return <section className="auth-panel"><Link to="/" className="crumb">← Marketplace</Link>
-    <h1>{challenge ? 'Enter your login code' : titles[mode]}</h1>
-    <p className="muted">Local buyer demo · Use a fictional email and a demo password.</p>
+    <h1>{challenge ? 'Enter your login code'  : sellerLogin ? 'Seller sign-in' : titles[mode]}</h1>
+    <p className="muted">Local marketplace demo · Use a fictional email and a demo password.</p>
     <form onSubmit={submit} className="buyer-form">
       {mode === 'register' && <Field title="Full name" name="name" autoComplete="name" maxLength={80}/>}
       <Field title="Email address" type="email" value={email} readOnly={challenge} onChange={e => setEmail(e.target.value)} autoComplete="email"/>

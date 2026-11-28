@@ -1,8 +1,10 @@
+import { useStore } from './buyer/Store';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { formatPrice, shops } from './catalog';
+import { formatPrice } from './catalog';
 
 export function ProductCard({ item }) {
+  const { shops } = useStore();
   return <article className="card">
     <Link className="card-photo" to={'/products/' + item.id} aria-label={item.name}>
       <img src={item.photo} alt={item.name} loading="lazy" />
