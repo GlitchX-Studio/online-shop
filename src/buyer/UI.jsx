@@ -17,7 +17,7 @@ export function AccountFrame({title, children}) {
 export function DemoMessage({message, href}) {
   return message && <details className="demo-message"><summary>Open demo inbox</summary>
     {href && <p><Link to={href}>{message.purpose === 'verify' ? 'Open verification link' : 'Open password reset link'}</Link></p>}
-    <p>Demo code <strong>{message.code}</strong></p><small>Expires after 10 minutes. This preview stores messages in this browser.</small></details>;
+    <p>Demo code <strong>{message.code}</strong></p><small>Expires after {message.lifetimeSeconds === 10 ? '10 seconds' : '10 minutes'}. This preview stores messages in this browser.</small></details>;
 }
 export function orderLabel(order) { return order.id.slice(0,11).toUpperCase(); }
 export function addressText(address) { return [address.street,address.city,address.postal].filter(Boolean).join(', '); }
